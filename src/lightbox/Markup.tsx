@@ -3,9 +3,9 @@ import type { CSSProperties } from 'react'
 import {
   ANNOTATION_TOOLS,
   AnnotationOverlay,
-  createAnnotationStore,
+  createMarkStore,
   type AnnotationTargetInfo,
-  type SerializedAnnotations,
+  type SerializedMarkStore,
 } from '@weasel-js/labkit'
 import {
   SurfaceCanvasContext,
@@ -29,7 +29,7 @@ const TARGET = 'render'
 const TOOL_IDS = ['stroke', 'arrow', 'rect', 'text', 'select'] as const
 const TOOLS = ANNOTATION_TOOLS.filter((t) => (TOOL_IDS as readonly string[]).includes(t.id))
 
-export type MarkedUp = { png: Blob; marks: SerializedAnnotations; text: string }
+export type MarkedUp = { png: Blob; marks: SerializedMarkStore; text: string }
 
 /** Where the picture is drawn, in window pixels. */
 export type Box = { x: number; y: number; w: number; h: number }
@@ -91,13 +91,13 @@ export function Markup({
   const canvases = useMemo(() => ({ over: canvas, under: null }), [canvas])
 
   const content = useMemo(
-    () => ({ w: Math.max(1, Math.round(box.w)), h: Math.max(1, Math.round(box.h)) }),
+    () => ({ width: Math.max(1, Math.round(box.w)), height: Math.max(1, Math.round(box.h)) }),
     [box.w, box.h],
   )
   const info = useRef<AnnotationTargetInfo>({ id: TARGET, content })
   info.current = { id: TARGET, content, base: () => ({ kind: 'image', src }) }
-  const store = useMemo(() => createAnnotationStore({ targets: () => [info.current] }), [])
-  const scene = useMemo(() => store.sceneFor(TARGET), [store])
+  const store = useMemo(() => createMarkStore({ targets: () => [info.current] }), [])
+  const scene = useMemo(() => store.openScene(TARGET), [store])
   // A text mark draws its title, and the overlay makes one with none: the
   // words are asked for where it was put down, and a mark left wordless goes.
   const [naming, setNaming] = useState<{ id: string; x: number; y: number } | null>(null)
@@ -137,7 +137,7 @@ export function Markup({
 
   const send = async () => {
     if (sending || count === 0) return
-    const result = await store.capture(TARGET, { format: 'png', scale: natural.w / content.w })
+    const result = await store.capture(TARGET, { format: 'png', scale: natural.w / content.width })
     onSend({ png: result.blob, marks: store.toJSON(), text: text.trim() })
   }
 

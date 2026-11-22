@@ -1,6 +1,6 @@
 import type { Level } from '@shared/attention.ts'
 import type { ZoneSettings } from '@shared/protocol.ts'
-import type { SerializedAnnotations } from '@weasel-js/labkit'
+import type { SerializedMarkStore } from '@weasel-js/labkit'
 import type { Lifetime } from '@shared/lifetime.ts'
 import { download } from '@/menu/zip.ts'
 
@@ -42,7 +42,7 @@ export type Actions = {
   /** Send a drawing back to the session that made the artifact: the picture
    *  with the marks flattened onto it, the marks themselves and a line of text.
    *  `id` is a card's or one take's. Resolves false if the daemon refused. */
-  markUp: (id: string, marked: { png: Blob; marks: SerializedAnnotations; text: string }) => Promise<boolean>
+  markUp: (id: string, marked: { png: Blob; marks: SerializedMarkStore; text: string }) => Promise<boolean>
   /** Throw away a drawing that has not reached its sender. */
   discardMarkup: (id: string) => void
   /** Hand the original to whatever the OS opens it with. The browser cannot,

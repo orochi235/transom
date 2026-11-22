@@ -23,8 +23,10 @@
   "dependencies": {
     "@react-three/fiber": "^9.8.1",
     "@weasel-js/core": "^2.0.0",
+    "@weasel-js/icons": "^2.0.0",
     "@weasel-js/labkit": "^2.0.0",
     "@weasel-js/prefs": "^2.0.0",
+    "@weasel-js/prefs-editor": "^2.0.0",
     "@weasel-js/theme": "^2.0.0",
     "@weasel-js/ui": "^2.0.0",
     "ajv": "^8.20.0",

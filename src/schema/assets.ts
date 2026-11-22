@@ -1,4 +1,4 @@
-import type { Workspace } from '@weasel-js/ui'
+import type { AssetSet } from '@weasel-js/prefs/edit'
 import { PARAMS } from '@/schema/params.ts'
 import { SHEET } from '@/schema/sheet.ts'
 
@@ -13,7 +13,7 @@ export const sheetAsset = (page: string) => `sheet-${page}`
  * as it stands, and each page of the prefs sheet as a layout of pointers into
  * it.
  */
-export const WORKSPACE: Workspace = {
+export const ASSET_SET: AssetSet = {
   assets: [
     { id: PARAMS_ASSET, label: 'Params', kind: 'schema', root: PARAMS },
     ...SHEET.map((page) => ({

@@ -8,17 +8,19 @@
  */
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AssetEditor, workspaceCodec, type CustomKinds, type SentAsset, type Workspace } from '@weasel-js/ui'
+import { assetSetCodec, type AssetSet, type CustomKinds } from '@weasel-js/prefs/edit'
+import { AssetEditor, type SentAsset } from '@weasel-js/prefs-editor'
 import '@weasel-js/theme/tokens.css'
 import '@weasel-js/ui/style.css'
+import '@weasel-js/prefs-editor/style.css'
 import { renderersFor } from '@/ParamsForm.tsx'
 import { WeaselIcons } from '@/WeaselIcons.tsx'
 import { defaultParams } from '@/params.ts'
-import { WORKSPACE } from '@/schema/assets.ts'
+import { ASSET_SET } from '@/schema/assets.ts'
 import { SCHEMA_INBOX_EVENT, SCHEMA_INBOX_ROUTE } from './schemaInbox.ts'
 import './schemaPage.css'
 
-const codec = workspaceCodec([])
+const codec = assetSetCodec([])
 
 /** The preview draws the wall's own kinds over the defaults: a swatch picked
  *  there is a look at the control, not a change to anything. */
@@ -58,15 +60,15 @@ function useWaiting(): [boolean | null, () => void] {
 }
 
 function SchemaPage() {
-  const [draft, setDraft] = useState<Workspace>(WORKSPACE)
+  const [draft, setDraft] = useState<AssetSet>(ASSET_SET)
   const [waiting, sent] = useWaiting()
   return (
     <div className="schema-page">
       <AssetEditor
         className="schema-page__editor"
         draftKey="transom.schema.draft.v1"
-        workspace={draft}
-        original={WORKSPACE}
+        assetSet={draft}
+        original={ASSET_SET}
         codec={codec}
         list
         onChange={setDraft}

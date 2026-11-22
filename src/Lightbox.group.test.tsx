@@ -5,14 +5,15 @@
  * A string render rather than a DOM one: the wall is the only place this code
  * runs, it runs there the moment a card is opened, and there is no jsdom here
  * to mount it in. `window.innerWidth` is all the picture lightbox reads during
- * a render, so that is all this stands up.
+ * a render, so that is all this stands up, plus the `screen` react-aria
+ * probes at import under NODE_ENV=test.
  */
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { Take, WallItem } from '@shared/protocol.ts'
 
 beforeAll(() => {
-  Object.assign(globalThis, { window: { innerWidth: 1200, innerHeight: 800 } })
+  Object.assign(globalThis, { window: { innerWidth: 1200, innerHeight: 800, screen: {} } })
 })
 
 const take = (id: string, over: Partial<Take> = {}): Take => ({

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { PrefGroup } from '@weasel-js/prefs'
-import { PrefsForm, Select, type PrefRenderer } from '@weasel-js/ui'
+import { PrefsForm, Select, type LeafRenderer } from '@weasel-js/ui'
 import type { Backdrop } from '@shared/backdrops.ts'
 import { BackdropRuling } from '@/BackdropRuling.tsx'
 import { BackdropSwatches } from '@/BackdropSwatches.tsx'
@@ -14,7 +14,7 @@ import './params.css'
 export function renderersFor(
   params: StackParams,
   onChange: (next: StackParams) => void,
-): Record<string, PrefRenderer> {
+): Record<string, LeafRenderer> {
   const ruling = {
     spacing: params.zones.hatchSpacing,
     period: params.zones.hatchPeriod,
@@ -48,10 +48,10 @@ export function renderersFor(
     choice: ({ pref, value, setValue, disabled }) => (
       <Select
         aria-label={pref.name}
-        value={String(value)}
-        isDisabled={disabled}
+        selectedKey={String(value)}
+        disabled={disabled}
         options={(pref as PrefChoice).options.map((n) => ({ value: String(n), label: String(n) }))}
-        onChange={(raw) => setValue(Number(raw))}
+        onSelectionChange={(raw) => setValue(Number(raw))}
       />
     ),
   }

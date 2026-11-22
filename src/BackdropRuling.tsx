@@ -119,14 +119,16 @@ export function BackdropRuling({
           min={range.min}
           max={range.max}
           step={range.step}
-          density="slim"
+          thumbShape="dot"
+          trackHeight="var(--wzl-slider-track-h)"
+          thumbSize="var(--wzl-slider-thumb-size)"
           // A press on the bar sends the thumb there and carries on as a drag.
           // Off in the kit because a stray press on a multi-thumb editor would
           // yank a stop nobody aimed at; every slider here has one thumb.
           trackClick="move-nearest"
           readoutPlacement="inline-after"
           renderReadout={() => <span className="ruling__readout">{readout(stored)}</span>}
-          ariaLabel={label}
+          aria-label={label}
           onInput={(next) => {
             const v = next[0]?.value
             if (v !== undefined) put(field, toStored(v), false)

@@ -44,7 +44,7 @@ export function TimePanel({
           trackClick="move-nearest"
           trackHeight={34}
           readoutPlacement="none"
-          ariaLabel="Time range"
+          aria-label="Time range"
           onInput={(next) => onRange(filterFrom(next[0].value, next[1].value, span, step))}
           renderTrack={() => (
             /* The shape of the day, so a burst is something you can see

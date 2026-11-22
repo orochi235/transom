@@ -93,7 +93,9 @@ export function ImageLoupe({
             )
       }
       onLens={(lens) => onShown(lens !== null)}
-      onColorChange={onColor}
+      onColorChange={(hex) => {
+        if (hex !== null) onColor(hex)
+      }}
     />
   )
 }
