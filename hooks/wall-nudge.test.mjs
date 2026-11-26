@@ -1,11 +1,11 @@
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   candidates, claimRemote, isImage, marksMessage, marksWaiting, message, onWall, pathsInCommand,
-  previewHere, pruneRemote, sent, sentRemotely, toNudge, wallEnv,
+  previewHere, pruneRemote, resolveIn, sent, sentRemotely, toNudge, wallEnv,
 } from './wall-nudge.mjs'
 
 let dir
@@ -309,5 +309,14 @@ describe('a remote wall', () => {
     touch('remote-sessions/s1')
     pruneRemote(dir, Date.now() + 3_600_000)
     expect(existsSync(path.join(dir, 'remote-sessions', 's1'))).toBe(true)
+  })
+})
+
+describe('resolveIn', () => {
+  it('expands a home path the shell would, so a post from one directory matches a read from another', () => {
+    expect(resolveIn('/elsewhere', '~/src/a.png')).toBe(path.join(homedir(), 'src/a.png'))
+    expect(resolveIn('/elsewhere', '$HOME/a.png')).toBe(path.join(homedir(), 'a.png'))
+    expect(resolveIn('/elsewhere', 'b/a.png')).toBe('/elsewhere/b/a.png')
+    expect(resolveIn('/elsewhere', '~user/a.png')).toBe('/elsewhere/~user/a.png')
   })
 })

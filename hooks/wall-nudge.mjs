@@ -25,6 +25,13 @@ export function isImage(p) {
   return typeof p === 'string' && IMAGE_EXT.test(p)
 }
 
+/** Where a path in a shell command points: `~` and `$HOME` are the shell's to expand, and the hook
+ *  sees the command before the shell does. */
+export function resolveIn(cwd, p) {
+  const home = /^(?:~|\$HOME|\$\{HOME\})(?=\/|$)/
+  return path.resolve(cwd ?? process.cwd(), p.replace(home, homedir()))
+}
+
 /** Already on the wall: nudging about it would be the second nudge. */
 export function onWall(p, root = transomRoot()) {
   const abs = path.resolve(p)
@@ -104,10 +111,10 @@ function writeSeen(seen, file = seenPath()) {
 }
 
 /** Images worth nudging about: real, fresh, off the wall, not already flagged. */
-export function toNudge(paths, { now = Date.now(), seen = {}, root = transomRoot() } = {}) {
+export function toNudge(paths, { now = Date.now(), seen = {}, root = transomRoot(), cwd } = {}) {
   const hits = []
   for (const p of paths) {
-    const abs = path.resolve(p)
+    const abs = resolveIn(cwd, p)
     if (onWall(abs, root)) continue
     if (seen[abs]) continue
     let st
@@ -310,7 +317,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // though it had never reached the wall.
   const posted = sent(p)
   if (posted.length > 0) {
-    for (const s of posted) seen[path.resolve(p?.cwd ?? process.cwd(), s)] = now
+    for (const s of posted) seen[resolveIn(p?.cwd, s)] = now
     writeSeen(seen)
   }
 
@@ -322,7 +329,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const marked = notice + marksMessage(claimed)
 
   const paths = candidates(p)
-  const hits = paths.length > 0 && !(await previewHere(p?.cwd)) ? toNudge(paths, { now, seen }) : []
+  const hits = paths.length > 0 && !(await previewHere(p?.cwd)) ? toNudge(paths, { now, seen, cwd: p?.cwd }) : []
   if (hits.length > 0) {
     for (const h of hits) seen[h] = now
     writeSeen(seen)
