@@ -140,6 +140,19 @@ describe('toNudge', () => {
     const p = touch('transom/inbox/z/a.png')
     expect(toNudge([p], { root })).toEqual([])
   })
+  it('skips one whose copy reached the inbox by a command that did not name it', () => {
+    const root = path.join(dir, 'transom')
+    const p = touch('render.png')
+    touch('transom/inbox/z/0F2A.png')
+    expect(toNudge([p], { root })).toEqual([])
+  })
+  it('still flags one when only a different file of its size is in the inbox, or an old copy', () => {
+    const root = path.join(dir, 'transom')
+    const p = touch('render.png')
+    writeFileSync(touch('transom/inbox/z/other.png'), 'y')
+    touch('transom/inbox/z/old.png', 2 * 3_600_000)
+    expect(toNudge([p], { root })).toEqual([p])
+  })
 })
 
 describe('message', () => {

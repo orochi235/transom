@@ -110,7 +110,32 @@ function writeSeen(seen, file = seenPath()) {
   } catch { /* the nudge is worth more than the bookkeeping */ }
 }
 
-/** Images worth nudging about: real, fresh, off the wall, not already flagged. */
+/** Whether a copy of the file `abs` (`size` bytes) reached the wall's inbox within the last hour: posted by a command
+ *  whose text did not name it (a loop over `$f.png`, a script), which `sent` cannot see. Size first, so only a file of
+ *  the same length is read and compared. */
+export function postedCopy(abs, size, { now = Date.now(), root = transomRoot() } = {}) {
+  const inbox = path.join(root, 'inbox')
+  let zones = []
+  try { zones = readdirSync(inbox) } catch { return false }
+  let mine
+  for (const zone of zones) {
+    let names = []
+    try { names = readdirSync(path.join(inbox, zone)) } catch { continue }
+    for (const n of names) {
+      const p = path.join(inbox, zone, n)
+      let st
+      try { st = statSync(p) } catch { continue }
+      if (!st.isFile() || st.size !== size || now - st.mtimeMs > SEEN_TTL_MS) continue
+      try {
+        mine ??= readFileSync(abs)
+        if (readFileSync(p).equals(mine)) return true
+      } catch { /* unreadable: not evidence either way */ }
+    }
+  }
+  return false
+}
+
+/** Images worth nudging about: real, fresh, off the wall, not already flagged or posted. */
 export function toNudge(paths, { now = Date.now(), seen = {}, root = transomRoot(), cwd } = {}) {
   const hits = []
   for (const p of paths) {
@@ -120,6 +145,7 @@ export function toNudge(paths, { now = Date.now(), seen = {}, root = transomRoot
     let st
     try { st = statSync(abs) } catch { continue }
     if (!st.isFile() || now - st.mtimeMs > FRESH_MS) continue
+    if (postedCopy(abs, st.size, { now, root })) continue
     hits.push(abs)
   }
   return hits
