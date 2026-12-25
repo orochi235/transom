@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent } from 'react'
 import '@/lightbox/image-lightbox.css'
 import { metaOf, statusOf } from '@/lightbox-meta.ts'
 import { actions } from '@/actions.ts'
 import { Markup, type Box, type MarkedUp } from '@/lightbox/Markup.tsx'
 import { ImageLoupe, isVector } from '@/lightbox/Loupe.tsx'
+import { Loading } from '@/lightbox/Loading.tsx'
+import { useLoad } from '@/lightbox/load.ts'
 import { portOf, useImageGestures } from '@/lightbox/useImageGestures.ts'
 import { usePersistedFlag } from '@/usePersistedFlag.ts'
 import {
@@ -43,7 +45,8 @@ export function ImageLightbox({
   closing: boolean
   onClose: () => void
 }) {
-  const [loaded, setLoaded] = useState(false)
+  const { phase, onLoad: onArrived, onError } = useLoad(item.id)
+  const loaded = phase === 'loaded'
   const [image, setImage] = useState<Size>({ w: 0, h: 0 })
   const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0 })
   /** Set by a discrete zoom — a key or a double-click — and cleared by anything
@@ -71,9 +74,9 @@ export function ImageLightbox({
 
   // The id changes when the viewer moves between images without closing. The
   // view goes back to fit with it: paging a pile is no way to land inside the
-  // corner of the next card.
-  useEffect(() => {
-    setLoaded(false)
+  // corner of the next card. Before paint, or a picture out of the cache could
+  // load first and have its size cleared from under it.
+  useLayoutEffect(() => {
     setImage({ w: 0, h: 0 })
     setView({ scale: 1, x: 0, y: 0 })
     setMarking(false)
@@ -110,11 +113,11 @@ export function ImageLightbox({
     // Drawing again swaps a held composite back for the original, and the
     // load that follows must not move the picture out from under the marks.
     setView(markingRef.current ? markingView(natural, size.current) : fitView(natural, size.current))
-    setLoaded(true)
+    onArrived()
     // A visible element can take focus, and until the first paint this one is
     // still transparent. Focus is what decides the wheel is ours.
     port.current?.focus()
-  }, [item.w, item.h])
+  }, [item.w, item.h, onArrived])
 
   const startMarking = () => {
     setEased(false)
@@ -214,6 +217,7 @@ export function ImageLightbox({
           draggable={!zoomed}
           data-sharp={view.scale > 2 && !vector ? '' : undefined}
           onLoad={onLoad}
+          onError={onError}
         />
         {loaded && !marking && (
           <ImageLoupe img={img} host={port} box={box} natural={image} mode={lens} onShown={setPeeking} onColor={setColor} />
@@ -236,6 +240,8 @@ export function ImageLightbox({
           />
         )}
       </div>
+
+      <Loading phase={phase} what="picture" />
 
       {/* Above the image, where the caption cannot go: what this is and how
           long it has left is context for the picture, not part of it. */}

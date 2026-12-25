@@ -1,0 +1,48 @@
+/* Over the frame rather than behind it, because a page's frame is opaque from
+   the start. It takes no clicks: they belong to whatever is under it. */
+.lightbox__loading {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  pointer-events: none;
+}
+
+/* On a chip of its own, as part of a page may be showing under it. */
+.lightbox__loadFailed {
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--scrim) 70%, transparent);
+  color: var(--ink);
+  font: 500 calc(13px * var(--ui-type))/1.4 var(--chrome-face);
+}
+
+.lightbox__spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid color-mix(in srgb, var(--lb-accent, var(--accent)) 25%, transparent);
+  border-top-color: var(--lb-accent, var(--accent));
+  border-radius: 50%;
+  animation: lightbox-spin 900ms linear infinite;
+}
+
+@keyframes lightbox-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes lightbox-wait {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Still in place, and still plainly waiting. */
+@media (prefers-reduced-motion: reduce) {
+  .lightbox__spinner {
+    animation: lightbox-wait 2s ease-in-out infinite;
+  }
+}

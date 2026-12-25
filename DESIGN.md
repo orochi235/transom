@@ -974,6 +974,10 @@ inside a frame never reaches them. So a page lightbox closes on a click in the
 margin around its frame — that margin is the only way out once the pointer is
 inside the page, and it is why the frame is inset rather than full-bleed.
 
+**A picture or a page still loading shows a spinner.** An iframe reports nothing
+when it fails, so after `LOAD_LIMIT_MS` (`src/lightbox/load.ts`) the lightbox
+says the item has not loaded, and shows it anyway if it arrives later.
+
 **`--attention` is the second thing only the caller knows.** It rides the same
 sidecar as a raw token — `look`, `30m`, `look:90s`, `until-dismissed` — and the
 daemon parses it at ingest into a level and a hold. A token it cannot read is

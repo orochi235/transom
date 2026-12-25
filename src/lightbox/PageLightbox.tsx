@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import '@/lightbox/page-lightbox.css'
 import { metaOf, statusOf } from '@/lightbox-meta.ts'
 import { sandboxFor } from '@/lightbox-sandbox.ts'
+import { Loading } from '@/lightbox/Loading.tsx'
+import { useLoad } from '@/lightbox/load.ts'
 import { KEY_MESSAGE } from '@shared/page-keys.ts'
 import type { WallItem } from '@shared/protocol.ts'
 
@@ -29,6 +31,7 @@ export function PageLightbox({
   const sandbox = sandboxFor(item.sandbox)
   const root = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
+  const { phase, onLoad } = useLoad(item.id)
 
   // The wall navigates on a `window` wheel listener. A wheel inside a
   // same-origin frame never leaves it, but one over the margin around the
@@ -77,8 +80,10 @@ export function PageLightbox({
         ref={frame}
         src={`/page/${item.id}`}
         title={item.name || 'page'}
+        onLoad={onLoad}
         {...(sandbox === null ? {} : { sandbox })}
       />
+      <Loading phase={phase} what="page" />
 
       {/* The wall's Escape is a `window` listener, and a keystroke inside an
           opaque-origin frame never reaches it. Once the pointer is in the
